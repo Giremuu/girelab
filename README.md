@@ -1,7 +1,7 @@
-# hermlab
+# girelab
 
 Site personnel de **Gwilherm « Herm » Le Gallic** (cybersécurité blue team · sysadmin) : CV, projets,
-jeux et contact. En ligne sur **[hermlab.dev](https://hermlab.dev)**.
+jeux et contact. En ligne sur **[girelab.dev](https://girelab.dev)**.
 
 Direction artistique : un petit RPG nocturne japonais en pixel art, avec boîtes de dialogue et cœur-curseur,
 en français et en anglais.
