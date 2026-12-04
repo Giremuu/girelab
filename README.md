@@ -1,7 +1,7 @@
-# girelab
+# hermlab
 
-Site personnel de **Gwilherm « Giremuu » Le Gallic** (cybersécurité blue team · sysadmin) : CV, projets,
-jeux et contact. En ligne sur **[girelab.dev](https://girelab.dev)**.
+Site personnel de **Gwilherm « Herm » Le Gallic** (cybersécurité blue team · sysadmin) : CV, projets,
+jeux et contact. En ligne sur **[hermlab.dev](https://hermlab.dev)**.
 
 Direction artistique : un petit RPG nocturne japonais en pixel art, avec boîtes de dialogue et cœur-curseur,
 en français et en anglais.
@@ -42,16 +42,6 @@ dépannage.
 Canvas 2D (fond animé) · Web Audio (sons et musique générés, sans fichier) · Fontsource (polices) ·
 GitHub Actions + GitHub Pages (déploiement).
 
-## Roadmap
-
-1. - [x] Première fiche projet : [suzune_check](https://github.com/Giremuu/suzune_check)
-2. - [x] CV en PDF (FR, EN) dans `public/cv/`, téléchargeables depuis le CV
-3. - [x] Documentation complète et code commenté
-4. - [x] **Mise en ligne** : repo public, GitHub Pages, domaine girelab.dev (HTTPS, CAA, DNSSEC)
-       (voir [07 · Mise en ligne](Documentations/07-mise-en-ligne.md))
-5. - [ ] **Premier jeu** : fiche + jeu jouable dans le navigateur
-6. - [ ] **Version japonaise** (`/ja/`), d'ici 2 à 3 ans
-       (voir [06 · Langues](Documentations/06-langues.md))
 
 
 ## Licence
