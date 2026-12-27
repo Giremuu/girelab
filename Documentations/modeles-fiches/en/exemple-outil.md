@@ -2,9 +2,8 @@
 title: Example tool
 kind: tool
 description: Example entry for a tool. Replace it with a real project (Ansible role, Terraform module…).
-icon: ⚙
 tags: [Ansible, Linux]
-status: stable
+status: V1
 date: 2026-11-09
 ---
 

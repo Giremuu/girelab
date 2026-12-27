@@ -1,30 +1,29 @@
-/**
- * Outils pour les fiches projets / jeux : lecture de la collection, repli sur le français
- * si une fiche n'est pas traduite, tri par date, URL de chaque fiche.
- */
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { defaultLang, type Lang } from '../i18n/config';
 import { localizePath } from '../i18n/routes';
+import { useTranslations } from '../i18n/ui';
 
 type Entry = CollectionEntry<'projects'>;
 export type Kind = Entry['data']['kind'];
 
-/** Un projet résolu pour une langue donnée. */
 export interface Project {
   slug: string;
   lang: Lang;
   entry: Entry;
   data: Entry['data'];
-  /** true si la langue demandée n'a pas de traduction (version FR affichée). */
   fallback: boolean;
 }
 
-/** Section du site où vit chaque type de projet. */
 export const section: Record<Kind, 'jeux' | 'projets'> = {
   game: 'jeux',
   tool: 'projets',
   script: 'projets',
 };
+
+const isKnownStatus = (s: string): s is 'wip' | 'archived' => s === 'wip' || s === 'archived';
+export const statusKind = (status: string) => (isKnownStatus(status) ? status : 'release');
+export const statusLabel = (status: string, lang: Lang) =>
+  isKnownStatus(status) ? useTranslations(lang)(`status.${status}`) : status;
 
 export const projectUrl = (p: Project) => localizePath(`/${section[p.data.kind]}/${p.slug}/`, p.lang);
 
@@ -33,7 +32,6 @@ const split = (id: string) => {
   return { lang, slug: rest.join('/') };
 };
 
-/** Projets publiés pour une langue (avec repli FR), du plus récent au plus ancien. */
 export async function getProjects(kinds: Kind[], lang: Lang): Promise<Project[]> {
   const all = await getCollection('projects', (p) => import.meta.env.DEV || !p.data.draft);
   const bySlug = new Map<string, Partial<Record<string, Entry>>>();

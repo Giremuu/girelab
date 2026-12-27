@@ -1,0 +1,65 @@
+---
+import type { Cv } from '../lib/cv';
+import { useTranslations } from '../i18n/ui';
+import type { Lang } from '../i18n/config';
+
+interface Props {
+  skills: Cv['skills'];
+  lang: Lang;
+}
+const { skills, lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<div class="skills">
+  {
+    skills.map((s) => (
+      <article class="card skill">
+        <h3>{s.label}</h3>
+        {s.note && <p class="skill__note">{s.note}</p>}
+        <ul class="tags">
+          {s.tags.map((tag) => (
+            <li>{tag}</li>
+          ))}
+          {s.learning.map((tag) => (
+            <li class="learning" title={t('cv.learning')}>
+              {tag}
+            </li>
+          ))}
+        </ul>
+      </article>
+    ))
+  }
+</div>
+
+<style>
+  .skills {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: var(--space-5);
+  }
+  .skill {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+  }
+  .skill h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-lg);
+    letter-spacing: -0.01em;
+  }
+  .skill h3::before {
+    content: '';
+    width: 4px;
+    height: 1.1em;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .skill__note {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+</style>

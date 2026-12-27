@@ -1,107 +1,56 @@
 # 04 · Design
 
-## Les tokens (`src/styles/tokens.css`)
+## Couleurs et tailles (`src/styles/tokens.css`)
 
-Toutes les couleurs, polices et tailles de base sont des **variables CSS** définies à un seul endroit.
-Change une valeur ici, elle change partout.
+Les couleurs, polices et tailles sont des **variables CSS** définies à un seul endroit.
+Le thème clair est dans `:root`, le thème sombre dans `[data-theme='dark']` : pense à changer les deux.
 
-| Variable | Valeur | Usage |
-|---|---|---|
-| `--black` | `#000` | Fond des cadres de dialogue et de menu |
-| `--night` | `#050509` | Fond du site |
-| `--night-2` | `#0f0f1e` | Fond des fenêtres (CV, projets) |
-| `--night-3` | `#1c1c34` | Barres header / footer, survols |
-| `--paper` | `#f2f0e6` | Texte, bordures blanches |
-| `--paper-dim` | `#a9a6b8` | Texte secondaire (gris) |
-| `--matcha` | `#7fbf6a` | **Couleur principale** : boutons, titres, ◆ |
-| `--kin` | `#f3c25b` | Couleur secondaire (doré) : élément sélectionné, liens, « en apprentissage » |
-| `--ai` | `#4b5ea8` | Détails : contour des tags, pointillés de la timeline |
-| `--px` | `4px` | Unité « pixel » : `calc(var(--px) * 5)` = 20px |
-| `--container` | `1600px` | Largeur max du contenu |
-| `--gutter` | `16px → 64px` | Marge sur les côtés (s'adapte à l'écran) |
-
-Pour utiliser une couleur dans un composant : `color: var(--matcha);`.
-
-**Attention** : si tu supprimes une variable, les éléments qui l'utilisent deviennent invisibles.
-Cherche son nom dans tout le projet avant (Ctrl+Shift+F dans VS Code).
-
-Quelques couleurs sont écrites en dur ailleurs, parce que ces endroits ne lisent pas les variables CSS :
-
-| Élément | Fichier |
+| Variable | Usage |
 |---|---|
-| Le cœur (`#ff0000`) | `src/components/HeartMenu.astro` (`.heart`) |
-| Lucioles et pétales | `src/components/Fireflies.astro` (`ctx.fillStyle`) |
-| Favicon | `public/favicon.svg` |
+| `--bg`, `--surface` | Fond du site, fond des cartes |
+| `--fg`, `--muted` | Texte principal, texte secondaire |
+| `--line`, `--line-strong` | Bordures |
+| `--accent`, `--accent-soft` | Rouge : liens, titres, étiquettes |
+| `--accent-fill`, `--on-accent` | Boutons pleins et leur texte |
+| `--gold-*` | Or : « En poste », « En cours » |
+| `--cta-*` | Bandeau de contact |
+| `--term-*` | Panneau terminal (sombre dans les deux thèmes) |
+| `--font`, `--font-mono` | Polices |
+| `--text-*`, `--space-*` | Tailles de texte, espacements |
+| `--container`, `--radius` | Largeur max du contenu, arrondi des cartes |
 
-## Anatomie d'un fichier `.astro`
+Avant de supprimer une variable, cherche son nom dans tout le projet.
 
-```astro
----
-// 1. Frontmatter : JavaScript exécuté AU BUILD (lecture des données, props)
-interface Props { title: string }
-const { title } = Astro.props;
----
+Quelques couleurs sont écrites en dur : le favicon (`public/favicon.svg`), les drapeaux
+(`LangSwitcher.astro`) et la couleur de la barre du navigateur (`theme-color` dans `Base.astro`).
 
-<!-- 2. HTML, avec des {variables} -->
-<h2 class="titre">{title}</h2>
+## Styles communs (`src/styles/global.css`)
 
-<script>
-  // 3. JavaScript exécuté DANS LE NAVIGATEUR (interactions)
-</script>
+Classes utilisables partout : `.container`, `.card`, `.btn`, `.btn--ghost`, `.tags`, `.page-head`.
 
-<style>
-  /* 4. CSS limité à ce composant (n'affecte pas le reste du site) */
-  .titre { color: var(--matcha); }
-</style>
-```
-
-Pour cibler un élément d'un **autre** composant depuis un `<style>`, on utilise `:global(...)`.
-
-## Les composants (`src/components/`)
+## Composants (`src/components/`)
 
 | Composant | Rôle | Utilisé dans |
 |---|---|---|
-| `DialogBox` | Cadre portrait + texte tapé lettre par lettre | Accueil, Contact |
-| `HeartMenu` | Cadre de boutons + cœur-curseur | Accueil, Contact |
-| `Window` | Fenêtre à bordure blanche avec onglet de titre | CV, Projets, fiches |
-| `SkillGroup` | Un thème de skills avec ses tags (pleins et pointillés) | CV |
-| `CvDownload` | Bouton « Télécharger le CV » avec choix de la langue | CV |
-| `InventoryItem` | Case d'un projet (icône, titre, description, tags, statut) | Projets, Jeux |
-| `ProjectList` | Grille de cases `InventoryItem` | Projets, Jeux |
-| `ComingSoon` | Écran « Bientôt disponible » | Projets, Jeux |
-| `LangSwitcher` | Bouton de langue du header : drapeau pixel de la langue en cours + liste des langues | Header |
-| `AudioToggle` | Boutons ♪ Son / ♫ Musique du header | Header |
-| `Fireflies` | Fond animé (canvas) | Toutes les pages |
+| `Section` | Titre, intro et contenu d'une section | Accueil, CV, Projets |
+| `SkillCards` | Une carte par domaine de compétences | Accueil, CV |
+| `Timeline` | Frise des expériences | Accueil, CV |
+| `Degrees` | Diplômes et certifications | Accueil, CV |
+| `ProjectList` | Grille de projets | Accueil, Projets, Jeux |
+| `ContactPanel` | Bandeau rouge avec les liens de contact | Accueil, Contact |
+| `CvDownload` | Bouton de téléchargement du CV | Accueil, CV |
+| `ComingSoon` | Message « Bientôt » | Projets, Jeux |
+| `LangSwitcher` | Drapeaux de langue | Header |
+| `ThemeToggle` | Bouton clair / sombre | Header |
 
-### Réglages de `HeartMenu`
+Le `<style>` d'un fichier `.astro` ne s'applique qu'à ce composant.
 
-```astro
-<HeartMenu
-  choices={choices}       // liste de { href, label, sub? } ; href: null = bouton grisé
-  hint="…"                // aide sous les boutons (masquée sur mobile)
-  label="…"               // nom accessible du menu
-  columns={3}             // boutons par ligne (défaut : 2)
-  width="340px"           // longueur max d'un bouton (défaut : 400px)
-  gap="min(120px, 6vw)"   // écart entre colonnes (défaut : min(400px, 20vw))
-/>
-```
+## Gabarits (`src/layouts/`)
 
-La taille du cœur se règle dans `HeartMenu.astro` (attributs `width` / `height` du `<svg class="heart">`,
-garder le rapport 11 × 10). Sa forme est une grille de texte (`#` = pixel rempli) en haut du fichier.
+- **`Base.astro`** : toutes les pages (`<head>`, header, footer, thème).
+- **`ProjectPage.astro`** : une fiche projet ou jeu, avec la carte « Infos » à droite.
 
-## Les gabarits (`src/layouts/`)
+## Mobile
 
-- **`Base.astro`** entoure toutes les pages : `<head>`, header (logo, nav, langue, son, musique), fond animé,
-  footer, transitions de page. Le style du header et du footer est en bas de ce fichier.
-- **`ProjectPage.astro`** est la page d'une fiche projet ou jeu : contenu à gauche, bloc « Infos » à droite.
-
-## Responsive
-
-Le site est pensé pour fonctionner de 360px (mobile) à 1920px et plus :
-
-- les colonnes du CV et des fiches passent en une seule colonne sous ~900px ;
-- la navigation du header passe sur sa propre ligne, défilable, sous 820px ;
-- les menus au cœur à 3 colonnes ou plus s'empilent sous 720px ;
-- les libellés « Son : » et « Musique : » disparaissent sous 600px.
-
-Les seuils sont dans les blocs `@media (max-width: …)` de chaque composant.
+Les colonnes passent en une seule entre 820 et 960px selon la page. Sous 640px, la navigation passe sur sa
+propre ligne. Les seuils sont dans les blocs `@media` de chaque fichier.

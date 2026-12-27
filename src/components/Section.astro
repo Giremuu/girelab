@@ -1,0 +1,52 @@
+---
+interface Props {
+  title: string;
+  intro?: string;
+  id?: string;
+}
+const { title, intro, id } = Astro.props;
+const headingId = id ? `h-${id}` : undefined;
+---
+
+<section class="block" id={id} aria-labelledby={headingId}>
+  <header class="block__head">
+    <div class="block__titles">
+      <h2 id={headingId}>{title}</h2>
+      {intro && <p>{intro}</p>}
+    </div>
+    <slot name="action" />
+  </header>
+  <slot />
+</section>
+
+<style>
+  .block {
+    padding-top: var(--space-16);
+    scroll-margin-top: 80px;
+  }
+  .block__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--space-4);
+    margin-bottom: var(--space-8);
+  }
+  .block__titles {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .block__head h2 {
+    font-size: var(--text-2xl);
+    letter-spacing: -0.025em;
+  }
+  .block__head p {
+    margin: 0;
+    max-width: 42em;
+    color: var(--muted);
+  }
+  .block__head > :global(a) {
+    font-weight: 600;
+    color: var(--accent);
+  }
+</style>

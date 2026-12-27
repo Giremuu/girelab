@@ -6,17 +6,15 @@
 |---|---|
 | [Astro](https://astro.build) | Framework : transforme les fichiers `.astro`, `.yaml`, `.md` en pages HTML statiques |
 | TypeScript | JavaScript typé pour la logique, ce qui détecte les erreurs avant le build |
-| [GSAP](https://gsap.com) | Animations : ouverture des cadres, cœur, apparitions au scroll |
-| Canvas 2D | Fond animé (lucioles, pétales) |
-| Web Audio | Sons d'interface et musique **générés en direct** (aucun fichier audio) |
+| CSS | Styles et animations, sans framework |
 | [Fontsource](https://fontsource.org) | Polices hébergées avec le site (pas d'appel à Google Fonts) |
 | GitHub Actions + Pages | Build et hébergement automatiques |
 
 ## Le principe : un site statique
 
 Astro fait tout le travail **au moment du build** (`npm run build`) : il lit le contenu, l'assemble avec les
-composants et produit le dossier `dist/`, qui ne contient que du HTML, du CSS, un peu de JavaScript et
-les images.
+composants et produit le dossier `dist/`, qui ne contient que du HTML, du CSS, un peu de JavaScript,
+les polices et les PDF.
 
 Il n'y a **ni serveur ni base de données** en production. Résultat : un site rapide, gratuit à héberger et
 qui offre très peu de surface d'attaque.
@@ -27,9 +25,8 @@ qui offre très peu de surface d'attaque.
  Composants (.astro)       ─┘
 ```
 
-Dans le navigateur, le JavaScript ne sert qu'aux interactions (cœur, dialogue, sons, animations).
-La navigation entre pages se fait **sans rechargement complet** grâce aux *View Transitions* d'Astro :
-c'est ce qui permet le fondu entre les pages et une musique qui continue de jouer.
+Dans le navigateur, le JavaScript ne sert qu'au thème clair / sombre et à la navigation
+(voir [05 · Interactions](05-interactions.md)).
 
 ## Arborescence
 
@@ -38,9 +35,9 @@ girelab/
 ├── Documentations/          ← cette documentation + modèles de fiches
 ├── public/                  ← fichiers copiés tels quels dans le site
 │   ├── favicon.svg
+│   ├── robots.txt
 │   └── cv/                  ← CV en PDF proposés au téléchargement
 ├── src/
-│   ├── assets/pfp.png       ← photo de profil (optimisée automatiquement)
 │   ├── components/          ← briques réutilisables (voir 04 · Design)
 │   ├── content/projects/    ← fiches projets / jeux, une par langue : fr/, en/
 │   ├── content.config.ts    ← schémas du contenu (validation au build)
@@ -51,7 +48,6 @@ girelab/
 │   ├── layouts/             ← gabarits : Base (toutes les pages), ProjectPage (fiches)
 │   ├── lib/                 ← fonctions utilitaires (CV, projets)
 │   ├── pages/               ← une page = un fichier (voir ci-dessous)
-│   ├── scripts/             ← JavaScript navigateur : sons, musique, machine à écrire, scroll
 │   └── styles/              ← tokens.css (couleurs, tailles), global.css (base)
 ├── .github/workflows/deploy.yml  ← build + déploiement automatique
 ├── astro.config.mjs         ← configuration Astro (domaine, sitemap, préchargement)
@@ -76,8 +72,7 @@ Les noms entre crochets sont des **paramètres** :
   `en` en anglais) ;
 - `[projets]`, `[jeux]`, `[mentions]` : le nom de la section, **traduit selon la langue** (`projets` / `projects`),
   d'après la table `routeSegments` de `src/i18n/routes.ts` ;
-- `[slug]` : une page par fiche projet (nom du fichier `.md`). Les listes viennent de `getStaticPaths()`
-en haut de chaque fichier.
+- `[slug]` : une page par fiche projet (nom du fichier `.md`).
 
 ## Les commandes
 

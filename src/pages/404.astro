@@ -1,67 +1,59 @@
 ---
-/**
- * Page d'erreur 404, dans le même style que l'accueil :
- * gros « 404 » pixel, cadre de dialogue de Giremuu, menu au cœur vers l'accueil.
- * GitHub Pages ne sert qu'un seul 404.html pour toutes les langues : la page est en anglais.
- * Texte : 'notfound.text' (version anglaise) dans src/i18n/ui.ts.
- */
+// GitHub Pages ne sert qu'un seul 404.html : texte bilingue
 import Base from '../layouts/Base.astro';
-import DialogBox from '../components/DialogBox.astro';
-import HeartMenu, { type Choice } from '../components/HeartMenu.astro';
-import pfp from '../assets/pfp.png';
 import { useTranslations } from '../i18n/ui';
 
+const fr = useTranslations('fr');
 const en = useTranslations('en');
-
-const choices: Choice[] = [{ href: '/en/', label: 'HOME' }];
 ---
 
-<Base lang="en" title="404">
+<Base lang="fr" title="404">
   <div class="lost">
-    <h1 class="code pixel" aria-label="404">404</h1>
-    <DialogBox
-      id="404"
-      lines={[en('notfound.text')]}
-      speaker="Giremuu"
-      portrait={pfp}
-      skipLabel={en('home.skip')}
-      startLabel={en('home.start')}
-    />
-    <HeartMenu choices={choices} hint={en('home.hint')} label="Home" columns={1} />
+    <p class="lost__code num" aria-hidden="true">404</p>
+    <div class="lost__text">
+      <h1>{fr('notfound.title')}</h1>
+      <p>{fr('notfound.text')}</p>
+      <p lang="en" class="lost__en">{en('notfound.title')}. {en('notfound.text')}</p>
+    </div>
+    <p class="lost__links">
+      <a class="btn" href="/">{fr('notfound.back')}</a>
+      <a class="btn btn--ghost" href="/en/" lang="en" hreflang="en">{en('notfound.back')}</a>
+    </p>
   </div>
 </Base>
 
 <style>
   .lost {
     display: grid;
-    gap: clamp(24px, 4vw, 48px);
-    padding-top: clamp(8px, 4vh, 48px);
+    gap: var(--space-6);
+    padding-block: clamp(48px, 12vh, 140px);
   }
-  /* Gros « 404 » pixel qui clignote doucement, comme un écran de jeu */
-  .code {
+  .lost__code {
     margin: 0;
-    text-align: center;
-    font-size: clamp(4rem, 14vw, 9rem);
-    line-height: 1;
-    color: var(--matcha);
-    animation: flicker 2.4s steps(1) infinite;
+    font-size: clamp(5rem, 18vw, 12rem);
+    font-weight: 600;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    color: var(--accent-soft);
   }
-  @keyframes flicker {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    92% {
-      opacity: 1;
-    }
-    94% {
-      opacity: 0.35;
-    }
-    96% {
-      opacity: 1;
-    }
-    98% {
-      opacity: 0.6;
-    }
+  .lost__text {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .lost__text h1 {
+    font-size: var(--text-xl);
+  }
+  .lost__text p {
+    margin: 0;
+    color: var(--muted);
+  }
+  .lost__en {
+    font-size: var(--text-sm);
+  }
+  .lost__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0;
   }
 </style>

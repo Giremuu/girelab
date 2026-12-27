@@ -1,14 +1,10 @@
-/**
- * Liens affichés sur la page Contact, dans cet ordre.
- * Ajouter un lien = ajouter une ligne : { label, href, handle (facultatif, affiché à droite) }.
- * `href: null` = pas encore renseigné (affiché comme « à compléter »).
- */
 export interface ContactLink {
   label: string;
   href: string | null;
   handle?: string;
 }
 
+// href: null = lien masqué
 export const contacts: ContactLink[] = [
   { label: 'GitHub', href: 'https://github.com/Giremuu', handle: 'Giremuu' },
   { label: 'LinkedIn', href: 'https://fr.linkedin.com/in/gwilherm-le-gallic', handle: 'gwilherm-le-gallic' },

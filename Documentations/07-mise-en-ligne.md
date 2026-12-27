@@ -2,7 +2,8 @@
 
 ## Le déploiement automatique
 
-`.github/workflows/deploy.yml` s'exécute à chaque `git push` sur `main` :
+`.github/workflows/deploy.yml` s'exécute à chaque `git push` sur `main`, et le 1er de chaque mois
+pour mettre à jour le badge « En poste » :
 
 1. **build** : installe les dépendances et lance `astro build` (action `withastro/action`, Node 24) ;
 2. **deploy** : publie `dist/` sur GitHub Pages, **uniquement si** la variable de repo
@@ -10,7 +11,12 @@
 
 Tant que cette variable n'existe pas, le build tourne (ça vérifie que tout compile) mais rien n'est publié.
 
+GitHub peut désactiver le build mensuel après 60 jours sans activité sur le repo. Il se réactive depuis
+l'onglet Actions.
+
 ## Étapes pour mettre le site en ligne
+
+Déjà fait pour girelab.dev. À garder pour refaire l'installation.
 
 1. **Rendre le repo public** (Settings → General → Danger Zone → Change visibility).
    GitHub Pages est gratuit pour les repos publics. Pour un repo privé, il faut GitHub Pro.

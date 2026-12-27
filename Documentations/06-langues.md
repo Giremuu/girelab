@@ -6,7 +6,7 @@
 - L'**anglais** est préfixé : `/en/`, `/en/cv/`, `/en/contact/`…
 - Les **noms de section sont traduits** dans l'adresse : `/projets/` → `/en/projects/`, `/jeux/` → `/en/games/`,
   `/mentions-legales/` → `/en/legal-notice/`.
-- Le bouton de langue du header (drapeau + code, ex. 🇫🇷 FR ▾) ouvre la liste des langues ; chaque entrée renvoie vers **la même page** dans sa langue.
+- Chaque drapeau du header renvoie vers **la même page** dans sa langue.
 - Chaque page déclare ses versions dans les autres langues (`hreflang`), pour les moteurs de recherche.
 
 Les pages ne sont **pas dupliquées** : `src/pages/[...locale]/cv.astro` génère `/cv/` et `/en/cv/`.
@@ -43,12 +43,10 @@ Pour le **contenu** (hors interface) :
    le nom français est gardé).
 4. **`src/data/cv/ja.yaml`** : traduire le CV (même structure que `fr.yaml`).
 5. **Fiches projets** : `src/content/projects/ja/<nom>.md` (facultatif, repli sur le français).
-6. **CV en PDF** : déposer `public/cv/cv-ja.pdf`. Le bouton du CV propose déjà « JP · 日本語 » :
-   il s'active dès que le fichier existe.
-7. **Polices** : le site ne charge que les caractères latins (pour aller plus vite). Pour le japonais,
-   ajouter dans `src/layouts/Base.astro` les imports `@fontsource/dotgothic16/japanese-400.css`,
-   `@fontsource/zen-maru-gothic/japanese-400.css` et `japanese-700.css`. Idéalement, seulement sur les
-   pages `/ja/`, pour ne pas alourdir le français et l'anglais.
+6. **Mentions légales** : ajouter le texte dans `src/pages/[...locale]/[mentions]/index.astro`.
+7. **CV en PDF** : déposer `public/cv/cv-ja.pdf` (sinon, le PDF français est proposé).
+8. **Police** : Schibsted Grotesk ne contient pas les caractères japonais. Le navigateur utilise alors une
+   police du système. Le drapeau japonais est déjà dans `LangSwitcher.astro`.
 
 Conseils pour la version japonaise :
 

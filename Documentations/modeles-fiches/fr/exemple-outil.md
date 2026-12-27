@@ -2,9 +2,8 @@
 title: Outil exemple
 kind: tool
 description: Fiche d'exemple pour un outil. Remplace-la par un vrai projet (rôle Ansible, module Terraform…).
-icon: ⚙
 tags: [Ansible, Linux]
-status: stable
+status: V1
 date: 2026-11-09
 ---
 

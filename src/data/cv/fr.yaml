@@ -1,7 +1,4 @@
-# CV en français : affiché sur /cv/.
-# Schéma : src/content.config.ts (collection `cv`).
-# Rappel YAML : un texte contenant « : » doit être entre guillemets.
-# Pour une autre langue : copier ce fichier en <code langue>.yaml (ex. ja.yaml).
+# Un texte contenant « : » doit être entre guillemets
 profile:
   name: 'Gwilherm "Giremuu" LE GALLIC'
   role: Administrateur systèmes et réseaux · Cybersécurité Blue Team · Automatisation Ansible
@@ -16,8 +13,6 @@ profile:
     - { label: Japonais, level: En cours, learning: true }
 
 skills:
-  # Un thème = un bloc. tags = technos maîtrisées ; learning = en cours d'apprentissage
-  # Pas de noms de produits liés à l'employeur (voir le point sécurité dans la doc)
   - label: Cybersécurité Blue Team
     tags:
       - SIEM
@@ -56,13 +51,13 @@ experiences:
     org: IDEA Logistique
     location: Montoir-de-Bretagne (44)
     start: 08/2026
-    end: 12/2026
+    end: 03/2027
     context: "Périmètre : postes de travail et serveurs Windows et Linux (production, test, développement)"
     details:
       - Traitement des incidents de sécurité (réponse à incident) sur les alertes de l'EDR
-      - Participation à la mise en place d'un SIEM avec un SOC prestataire
+      - Mise en place d'un SIEM
       - "Administration de l'EDR : déploiement, mises à jour, exclusions, politiques"
-      - Création d'un audit de connexion des agents EDR à leur console, déployé par paquet logiciel sur l'ensemble du parc
+      - Gestion IR
       - Déploiement d'une politique de contrôle des applications Windows via le MDM
       - Automatisation du patch management Windows
       - Création de règles réseau sur le pare-feu
@@ -83,7 +78,7 @@ experiences:
     start: '2024'
     end: 08/2025
     details:
-      - Support utilisateurs niveau 1 et préparation de masters
+      - Support utilisateurs niveau 1 et préparation de postes utilisateurs
       - Construction d'un environnement de test iso-production de l'outil ITSM
       - Migration de la solution MDM
 

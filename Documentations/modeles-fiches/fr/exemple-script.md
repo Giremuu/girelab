@@ -1,10 +1,9 @@
 ---
 title: Script exemple
 kind: script
-description: Fiche d'exemple pour un script. Les scripts apparaissent dans la section Outils.
-icon: ›_
+description: Fiche d'exemple pour un script. Les scripts apparaissent dans la section Scripts.
 tags: [Bash]
-status: stable
+status: V1
 date: 2026-11-09
 ---
 

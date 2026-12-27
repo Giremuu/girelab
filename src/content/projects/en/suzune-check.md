@@ -1,12 +1,9 @@
 ---
-# Project page: suzune_check (Linux security audit tool)
-# The file name (suzune-check) sets the URL: /en/projets/suzune-check/
 title: suzune_check
 kind: tool
 description: Automated Linux security audit built with Ansible, inspired by ANSSI guidelines. Read-only checks and a scored JSON report.
-icon: ◆
 tags: [Ansible, Linux, Security audit, ANSSI, JSON, GitHub Actions CI]
-status: stable
+status: V1
 repo: https://github.com/Giremuu/suzune_check
 date: 2026-05-01
 ---

@@ -1,0 +1,57 @@
+---
+import { formatPeriod, type getDegrees } from '../lib/cv';
+import { useTranslations } from '../i18n/ui';
+import type { Lang } from '../i18n/config';
+
+interface Props {
+  degrees: ReturnType<typeof getDegrees>;
+  lang: Lang;
+}
+const { degrees, lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<ul class="degrees">
+  {
+    degrees.map((d) => (
+      <li class="card degree">
+        <span class="num degree__year">{formatPeriod(t('cv.now'), d.start, d.end)}</span>
+        <span class="degree__title">{d.title}</span>
+        <span class="degree__org">
+          {d.org}
+          {d.location && `, ${d.location}`}
+        </span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .degrees {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .degree {
+    display: grid;
+    align-content: start;
+    gap: var(--space-1);
+    padding: var(--space-5);
+  }
+  .degree__year {
+    color: var(--accent);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .degree__title {
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .degree__org {
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+</style>

@@ -1,8 +1,4 @@
 ---
-/**
- * Génère une page par jeu : /jeux/<slug>/ (et /en/games/<slug>/).
- * Le slug est le nom du fichier dans src/content/projects/<langue>/.
- */
 import ProjectPage from '../../../layouts/ProjectPage.astro';
 import { localeParams, langFromParam } from '../../../i18n/config';
 import { getProjects, type Project } from '../../../lib/projects';

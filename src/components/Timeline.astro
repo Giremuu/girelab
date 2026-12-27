@@ -1,0 +1,136 @@
+---
+import { formatPeriod, isCurrent, type Cv } from '../lib/cv';
+import { useTranslations } from '../i18n/ui';
+import type { Lang } from '../i18n/config';
+
+interface Props {
+  experiences: Cv['experiences'];
+  lang: Lang;
+}
+const { experiences, lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<ol class="timeline">
+  {
+    experiences.map((x) => {
+      const now = isCurrent(x.end);
+      return (
+        <li class:list={['step', { 'is-current': now }]}>
+          <article class="card">
+            <div class="step__meta">
+              <span class="num">{formatPeriod(t('cv.now'), x.start, x.end)}</span>
+              {now && <span class="badge">{t('home.badge.current')}</span>}
+            </div>
+            <h3 class="step__title">{x.title}</h3>
+            <p class="step__org">
+              {x.org}
+              {x.location && <span>, {x.location}</span>}
+            </p>
+            {x.context && <p class="step__context">{x.context}</p>}
+            {x.details.length > 0 && (
+              <ul class="step__details">
+                {x.details.map((d) => (
+                  <li>{d}</li>
+                ))}
+              </ul>
+            )}
+          </article>
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .timeline {
+    position: relative;
+    display: grid;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0 0 0 var(--space-8);
+    list-style: none;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 7px;
+    width: 2px;
+    background: var(--line-strong);
+  }
+  .step {
+    position: relative;
+  }
+  .step::before {
+    content: '';
+    position: absolute;
+    top: 28px;
+    left: calc(-1 * var(--space-8) + 1px);
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  .step.is-current::before {
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .step__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+  .badge {
+    padding: 1px 10px;
+    border-radius: 999px;
+    background: var(--gold-soft);
+    color: var(--gold-fg);
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+  .step__title {
+    margin-top: var(--space-2);
+    font-size: var(--text-lg);
+    letter-spacing: -0.01em;
+  }
+  .step__org {
+    margin: 2px 0 0;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .step__org span {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .step__context {
+    margin: var(--space-3) 0 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+  .step__details {
+    display: grid;
+    gap: var(--space-1);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .step__details li {
+    position: relative;
+    padding-left: var(--space-5);
+  }
+  .step__details li::before {
+    content: '';
+    position: absolute;
+    top: 0.75em;
+    left: 2px;
+    width: 8px;
+    height: 2px;
+    background: var(--accent);
+  }
+</style>

@@ -1,22 +1,10 @@
 ---
-/**
- * Gabarit commun à toutes les pages du site.
- * - <head> : titre, description, langues alternatives (hreflang), polices, transitions de page
- * - header : logo, navigation, sélecteur de langue, boutons son et musique
- * - fond animé (lucioles), footer, apparitions au scroll
- * Props : lang (langue de la page), title, description.
- */
 import { ClientRouter } from 'astro:transitions';
-// Polices : uniquement les caractères latins (français, anglais) pour un CSS léger.
-// Les rares caractères japonais (ex. 日本語) utilisent la police japonaise du système.
-// Version japonaise du site : ajouter les sous-ensembles 'japanese' (voir Documentations/06-langues.md).
-import '@fontsource/dotgothic16/latin-400.css';
-import '@fontsource/zen-maru-gothic/latin-400.css';
-import '@fontsource/zen-maru-gothic/latin-700.css';
+import '@fontsource-variable/schibsted-grotesk/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../styles/global.css';
-import Fireflies from '../components/Fireflies.astro';
-import AudioToggle from '../components/AudioToggle.astro';
 import LangSwitcher from '../components/LangSwitcher.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import { languages, langs, defaultLang, type Lang } from '../i18n/config';
 import { useTranslations } from '../i18n/ui';
 import { localizePath, stripLang } from '../i18n/routes';
@@ -28,11 +16,11 @@ interface Props {
 }
 const { lang = defaultLang, title, description } = Astro.props;
 const t = useTranslations(lang);
-const fullTitle = title ? `${title} · girelab` : 'girelab';
+const fullTitle = title ? `${title} · girelab` : 'Gwilherm Le Gallic · girelab';
 const desc = description ?? t('site.description');
 
 const path = Astro.url.pathname;
-// la page 404 n'existe pas dans chaque langue : le sélecteur renvoie vers l'accueil
+// La 404 n'existe pas dans chaque langue
 const basePath = /^\/(en\/)?404/.test(path) ? '/' : stripLang(path);
 const nav = [
   { href: '/', label: t('nav.home') },
@@ -42,13 +30,6 @@ const nav = [
   { href: '/contact/', label: t('nav.contact') },
 ];
 const isActive = (href: string) => (href === '/' ? basePath === '/' : basePath.startsWith(href));
-
-// Transition « changement de zone » : fondu au noir en escalier
-const step = {
-  old: { name: 'zone-out', duration: '0.22s', easing: 'steps(4)', fillMode: 'both' },
-  new: { name: 'zone-in', duration: '0.3s', easing: 'steps(5)', fillMode: 'both' },
-};
-const zone = { forwards: step, backwards: step };
 ---
 
 <!doctype html>
@@ -57,46 +38,66 @@ const zone = { forwards: step, backwards: step };
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={desc} />
-    <meta name="theme-color" content="#050509" />
+    <meta name="theme-color" content="#ffffff" />
+    <script is:inline>
+      // Avant l'affichage, pour éviter un flash
+      (() => {
+        const KEY = 'theme';
+        const dark = matchMedia('(prefers-color-scheme: dark)');
+        const stored = () => {
+          try {
+            return localStorage.getItem(KEY);
+          } catch {
+            return null;
+          }
+        };
+        const apply = (theme) => {
+          const t = theme ?? stored() ?? (dark.matches ? 'dark' : 'light');
+          document.documentElement.dataset.theme = t;
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#111013' : '#ffffff');
+        };
+        apply();
+        if (window.__themeReady) return;
+        window.__themeReady = true;
+        // La navigation remplace <html>
+        document.addEventListener('astro:after-swap', () => apply());
+        dark.addEventListener('change', () => stored() || apply());
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest?.('[data-theme-toggle]')) return;
+          const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          try {
+            localStorage.setItem(KEY, next);
+          } catch {}
+          apply(next);
+        });
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={new URL(path, Astro.site)} />
     {langs.map((l) => <link rel="alternate" hreflang={l} href={new URL(localizePath(basePath, l), Astro.site)} />)}
     <link rel="alternate" hreflang="x-default" href={new URL(basePath, Astro.site)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL(path, Astro.site)} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={desc} />
-    <title>{fullTitle}</title>
-    <script is:inline>
-      document.documentElement.classList.add('js');
-      // la navigation côté client remplace <html> : on remet la classe à chaque page
-      document.addEventListener('astro:after-swap', () => document.documentElement.classList.add('js'));
-    </script>
-    <ClientRouter />
+    <title>Girelab</title>
+    <ClientRouter fallback="none" />
   </head>
   <body>
-    <Fireflies />
     <a class="skip visually-hidden" href="#main">{t('skip')}</a>
 
-    <header class="topbar container">
-      <a href={localizePath('/', lang)} class="logo pixel" aria-label="girelab">
-        <svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" shape-rendering="crispEdges">
-          <rect x="1" y="3" width="14" height="2" fill="var(--matcha)"></rect>
-          <rect x="3" y="6" width="10" height="1" fill="var(--matcha)"></rect>
-          <rect x="4" y="5" width="2" height="9" fill="var(--matcha)"></rect>
-          <rect x="10" y="5" width="2" height="9" fill="var(--matcha)"></rect>
-          <rect x="7" y="5" width="2" height="1" fill="var(--kin)"></rect>
-        </svg>
-        girelab
+    <header class="topbar">
+      <div class="topbar__inner container">
+      <a href={localizePath('/', lang)} class="brand">
+        <span class="brand__mark" aria-hidden="true">GL</span>
+        <span>girelab</span>
       </a>
       <nav class="topnav" aria-label={t('nav.label')}>
         <ul>
           {
             nav.map((n) => (
               <li>
-                <a
-                  href={localizePath(n.href, lang)}
-                  class="pixel"
-                  aria-current={isActive(n.href) ? 'page' : undefined}
-                >
+                <a href={localizePath(n.href, lang)} aria-current={isActive(n.href) ? 'page' : undefined}>
                   {n.label}
                 </a>
               </li>
@@ -106,127 +107,140 @@ const zone = { forwards: step, backwards: step };
       </nav>
       <div class="tools">
         <LangSwitcher lang={lang} basePath={basePath} />
-        <AudioToggle kind="sound" label={t('sound.label')} />
-        <AudioToggle kind="music" label={t('music.label')} />
+        <ThemeToggle lang={lang} />
+      </div>
       </div>
     </header>
 
-    <main id="main" class="container" transition:animate={zone}>
+    <main id="main" class="container" transition:animate="none">
       <slot />
     </main>
 
-    <footer class="footer container pixel">
-      <span>© {new Date().getFullYear()} Giremuu</span>
-      <span aria-hidden="true"> · </span>
+    <footer class="footer container">
+      <span>© {new Date().getFullYear()} Gwilherm Le Gallic</span>
       <a href={localizePath('/mentions-legales/', lang)}>{t('footer.legal')}</a>
     </footer>
-
-    <script>
-      import { initReveal, killReveal } from '../scripts/reveal';
-      document.addEventListener('astro:page-load', initReveal);
-      document.addEventListener('astro:before-swap', killReveal);
-    </script>
   </body>
 </html>
 
 <style>
   .topbar {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas: 'logo nav tools';
-    align-items: center;
-    gap: var(--gap);
-    padding-block: var(--gap);
-    border-bottom: 1px solid var(--night-3); /* même barre que le footer */
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--header-bg);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
   }
-  .logo {
-    grid-area: logo;
+  .topbar__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding-block: var(--space-3);
+  }
+  .brand {
     display: inline-flex;
     align-items: center;
-    gap: calc(var(--px) * 2);
-    font-size: 1.3rem;
-    color: var(--paper);
+    gap: var(--space-3);
+    margin-right: auto;
+    font-weight: 700;
+    font-size: var(--text-lg);
+    letter-spacing: -0.02em;
+    text-decoration: none;
   }
-  .topnav {
-    grid-area: nav;
-    justify-self: end;
-    min-width: 0;
+  .brand:hover {
+    color: var(--fg);
+  }
+  .brand__mark {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--accent-fill);
+    color: var(--on-accent);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    transition: background var(--dur) var(--ease-out);
+  }
+  .brand:hover .brand__mark {
+    background: var(--accent-fill-hover);
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
   }
   .topnav ul {
     display: flex;
-    gap: calc(var(--px) * 5);
-    list-style: none;
+    gap: var(--space-6);
     margin: 0;
     padding: 0;
+    list-style: none;
   }
   .topnav a {
-    color: var(--paper-dim);
-    font-size: 0.95rem;
+    display: inline-block;
+    padding-block: var(--space-2);
+    color: var(--muted);
+    font-weight: 500;
+    text-decoration: none;
     white-space: nowrap;
   }
-  .topnav a:hover,
+  .topnav a:hover {
+    color: var(--fg);
+  }
   .topnav a[aria-current='page'] {
-    color: var(--kin);
-  }
-  .topnav a[aria-current='page']::before {
-    content: '♦ ';
-    color: var(--matcha);
-  }
-  .tools {
-    grid-area: tools;
-    display: flex;
-    gap: calc(var(--px) * 2);
-    align-items: center;
+    color: var(--accent);
   }
 
-  /* Tablette / mobile : nav sur sa propre ligne, défilable horizontalement */
-  @media (max-width: 820px) {
-    .topbar {
-      grid-template-columns: 1fr auto;
-      grid-template-areas:
-        'logo tools'
-        'nav nav';
-      row-gap: calc(var(--px) * 3);
+  @media (max-width: 640px) {
+    .topbar__inner {
+      flex-wrap: wrap;
+      row-gap: var(--space-2);
     }
     .topnav {
-      justify-self: stretch;
+      order: 3;
+      width: 100%;
       overflow-x: auto;
       scrollbar-width: none;
-      border-top: 1px solid var(--night-3);
-      padding-top: calc(var(--px) * 3);
     }
     .topnav ul {
-      gap: calc(var(--px) * 6);
-      padding-right: var(--gap-lg);
+      gap: var(--space-6);
     }
   }
 
   main {
-    padding-block: var(--gap) var(--gap-lg);
-    min-height: 70dvh;
+    flex: 1;
+    width: min(var(--container), calc(100% - 2 * var(--gutter)));
+    padding-bottom: var(--space-16);
   }
   .footer {
-    text-align: center;
-    padding-block: var(--gap-lg);
-    color: var(--paper-dim);
-    font-size: 0.8rem;
-    border-top: 1px solid var(--night-3);
+    margin-top: var(--space-16);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-8);
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: var(--text-sm);
   }
   .footer a {
-    color: var(--paper-dim);
+    color: var(--muted);
   }
   .footer a:hover {
-    color: var(--kin);
+    color: var(--accent);
   }
   .skip:focus {
     position: fixed;
-    top: var(--px);
-    left: var(--px);
+    top: var(--space-2);
+    left: var(--space-2);
     width: auto;
     height: auto;
     clip-path: none;
-    padding: var(--px) calc(var(--px) * 3);
-    background: var(--night);
+    padding: var(--space-2) var(--space-4);
+    background: var(--surface);
     z-index: 10;
   }
 </style>

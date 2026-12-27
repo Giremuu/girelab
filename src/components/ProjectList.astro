@@ -1,38 +1,45 @@
 ---
-/**
- * Liste de projets sous forme de cases d'inventaire (InventoryItem), en grille responsive.
- * Utilisée par les pages Projets et Jeux. Affiche un message si la liste est vide.
- */
-import InventoryItem from './InventoryItem.astro';
-import { projectUrl, type Project } from '../lib/projects';
+import { projectUrl, statusKind, statusLabel, type Project } from '../lib/projects';
 import { useTranslations } from '../i18n/ui';
 import type { Lang } from '../i18n/config';
 
 interface Props {
   projects: Project[];
   lang: Lang;
-  /** largeur minimale d'une case : plus petit = plus de colonnes */
-  min?: string;
+  heading?: 'h2' | 'h3';
 }
-const { projects, lang, min = '340px' } = Astro.props;
+const { projects, lang, heading: H = 'h3' } = Astro.props;
 const t = useTranslations(lang);
+const year = (d: Date) => d.getFullYear();
 ---
 
 {
   projects.length === 0 ? (
-    <p class="empty pixel">{t('inventory.empty')}</p>
+    <p class="empty">{t('list.empty')}</p>
   ) : (
-    <ul class="list" style={`--min: ${min}`}>
+    <ul class="grid">
       {projects.map((p) => (
-        <li>
-          <InventoryItem
-            href={projectUrl(p)}
-            title={p.data.title}
-            description={p.data.description}
-            icon={p.data.icon}
-            tags={p.data.tags}
-            status={t(`status.${p.data.status}`)}
-          />
+        <li class="card project">
+          <div class="project__meta">
+            <span class:list={['status', `is-${statusKind(p.data.status)}`]}>{statusLabel(p.data.status, lang)}</span>
+            <span class="num">{year(p.data.date)}</span>
+          </div>
+          <H class="project__title">
+            <a href={projectUrl(p)}>{p.data.title}</a>
+          </H>
+          <p class="project__desc">{p.data.description}</p>
+          {p.data.tags.length > 0 && <p class="project__stack">{p.data.tags.join(' / ')}</p>}
+          {p.data.repo && (
+            <a class="project__repo" href={p.data.repo} rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+                />
+              </svg>
+              {t('project.source')}
+            </a>
+          )}
         </li>
       ))}
     </ul>
@@ -40,19 +47,98 @@ const t = useTranslations(lang);
 }
 
 <style>
-  .list {
-    list-style: none;
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: var(--space-5);
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min)), 1fr));
-    gap: calc(var(--px) * 3);
+    list-style: none;
   }
-  .list > li {
-    display: grid;
+  .project {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    transition: border-color var(--dur) var(--ease-out);
+  }
+  .project:hover {
+    border-color: var(--accent);
+  }
+  .project__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .status::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .status.is-release {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .status.is-wip {
+    background: var(--gold-soft);
+    color: var(--gold-fg);
+  }
+  .project__title {
+    font-size: var(--text-xl);
+    letter-spacing: -0.02em;
+  }
+  .project__title a {
+    text-decoration: none;
+  }
+  .project__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .project:hover .project__title a {
+    color: var(--accent);
+  }
+  .project__desc {
+    margin: 0;
+    color: var(--muted);
+  }
+  .project__stack {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    letter-spacing: -0.01em;
+    color: var(--accent-strong);
+  }
+  .project__repo {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    align-self: flex-start;
+    margin-top: auto;
+    padding-top: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
   }
   .empty {
-    color: var(--paper-dim);
     margin: 0;
+    color: var(--muted);
   }
 </style>

@@ -9,9 +9,8 @@ composants.
 |---|---|
 | Le CV (profil, langues, skills, expériences, diplômes) | `src/data/cv/fr.yaml` et `en.yaml` |
 | Les liens de contact | `src/data/contact.ts` |
-| Les textes d'interface (menus, boutons, dialogues d'accueil et de contact) | `src/i18n/ui.ts` |
+| Les textes d'interface (menus, boutons, titres) | `src/i18n/ui.ts` |
 | Ajouter un projet ou un jeu | `src/content/projects/fr/<nom>.md` (+ `en/`) |
-| La photo de profil | `src/assets/pfp.png` (remplacer en gardant le nom) |
 | Les mentions légales | objet `content` dans `src/pages/[...locale]/[mentions]/index.astro` |
 | Les CV en PDF | déposer `cv-fr.pdf`, `cv-en.pdf` (et plus tard `cv-ja.pdf`) dans `public/cv/` |
 
@@ -26,35 +25,37 @@ profile:
     Côté tech, je suis…
   languages:
     - { label: Anglais, level: B2 }
-    - { label: Japonais, level: En cours, learning: true }   # learning = affiché en pointillés
+    - { label: Japonais, level: En cours, learning: true }   # learning = en apprentissage
 
 skills:                        # un thème = un bloc
   - label: Cybersécurité Blue Team
     tags: [SIEM, EDR, …]          # technos maîtrisées
-    learning: [Terraform]                      # facultatif : en cours d'apprentissage
+    learning: [Terraform]         # facultatif : affichées en pointillés
 
 experiences:                   # de la plus récente à la plus ancienne
   - title: Administrateur systèmes et réseaux (CDD)
     org: IDEA Logistique
-    location: Montoir-de-Bretagne (44550)
-    start: Août 2026           # facultatif
-    end: Déc. 2026             # sans `end` : « → aujourd'hui »
-    context: "Parc : …"        # facultatif, en italique
+    location: Montoir-de-Bretagne (44)
+    start: 08/2026             # MM/AAAA ou 'AAAA'
+    end: 03/2027               # sans `end` : « aujourd'hui »
+    context: "Périmètre : …"   # facultatif
     details:
       - Mise en place du SIEM
 
 education:                     # `end` = année d'obtention
   - title: BTS SIO, option SISR
     org: Institut Informatique Appliqué (IIA)
-    location: Saint-Nazaire (44600)
+    location: Saint-Nazaire (44)
     end: '2025'
 
 certifications:
   - { title: MOOC RGPD (L'atelier RGPD), org: CNIL, year: '2024' }
 ```
 
-Les diplômes et les certifications sont **mélangés et triés par année** automatiquement dans le bloc
-« Diplômes et certifications ».
+Le badge « En poste » s'affiche tant que `end` n'est pas dépassé. Il est calculé **au build** : le site est
+reconstruit chaque mois pour le tenir à jour. Garde le format `MM/AAAA`, sinon le badge ne s'affiche pas.
+
+Les diplômes et les certifications sont affichés ensemble, triés par année.
 
 ### Règles YAML à connaître
 
@@ -71,29 +72,24 @@ mal rempli, le build s'arrête et indique le fichier et le champ en cause.
 
 ## Les CV en PDF (`public/cv/`)
 
-Le bouton « Télécharger le CV » du bloc Profil propose FR, EN et JP. Une langue devient cliquable dès que
-son fichier existe, avec ces noms exacts :
+Le bouton de téléchargement propose le PDF de la langue de la page, avec ces noms exacts :
 
 - `public/cv/cv-fr.pdf`
 - `public/cv/cv-en.pdf`
-- `public/cv/cv-ja.pdf`
 
-Les autres langues s'affichent grisées avec « bientôt ». Le fichier téléchargé est renommé
-automatiquement (`CV-Gwilherm-LE-GALLIC-FR.pdf`). Pense à remplacer le PDF quand tu modifies ton CV.
+Si le PDF d'une langue manque, la version française est proposée. Les PDF sont **indépendants du CV web** :
+pense à les remplacer quand tu modifies ton CV.
 
 ## Les liens de contact (`src/data/contact.ts`)
 
 ```ts
 export const contacts: ContactLink[] = [
   { label: 'GitHub', href: 'https://github.com/Giremuu', handle: 'Giremuu' },
-  // label  = nom affiché sur le bouton
-  // href   = adresse (null = bouton grisé « à compléter »)
-  // handle = petit texte sous le nom (facultatif)
+  // href: null = lien masqué ; handle = texte à droite (facultatif)
 ];
 ```
 
-Chaque ligne crée un bouton sur la page Contact. L'ordre des lignes est
-l'ordre d'affichage. Pas d'e-mail en clair, pour éviter le spam et les robots.
+Chaque ligne crée un bouton sur l'accueil et la page Contact, dans le même ordre. Pas d'e-mail en clair, pour éviter le spam et les robots.
 
 ## Les textes d'interface (`src/i18n/ui.ts`)
 
@@ -102,8 +98,7 @@ Un dictionnaire par langue, avec les mêmes clés :
 ```ts
 const fr = {
   'nav.cv': 'CV',
-  'home.intro': ["Oh, un visiteur ? …"],   // texte du dialogue d'accueil
-  'contact.intro': 'Tu veux me contacter ? …',
+  'home.title': 'Admin systèmes, sécurité et automatisation.',
   …
 };
 const en: Dict = { 'nav.cv': 'Resume', … };
@@ -121,9 +116,8 @@ Si une clé manque en anglais, TypeScript le signale (`npx astro check`).
    title: suzune_check
    kind: tool                  # game (page Jeux) | tool ou script (page Projets)
    description: Résumé court, 160 caractères max.
-   icon: ◆                     # caractère affiché dans la case
    tags: [Ansible, Linux]
-   status: stable              # wip | stable | archived
+   status: V1                  # wip | archived | version publiée (affichée telle quelle)
    repo: https://github.com/…  # facultatif
    demo: https://…             # facultatif
    date: 2026-05-01            # sert au tri (plus récent en premier)
@@ -136,4 +130,4 @@ Si une clé manque en anglais, TypeScript le signale (`npx astro check`).
 
 Exemple réel : `src/content/projects/fr/suzune-check.md`.
 
-Dès qu'une fiche existe, l'écran « Bientôt disponible » de la page concernée est remplacé par la liste.
+Dès qu'une fiche existe, le message « Bientôt » de la page concernée est remplacé par la liste.

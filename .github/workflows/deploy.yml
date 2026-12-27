@@ -1,20 +1,13 @@
-# Build et déploiement du site sur GitHub Pages.
-# Documentation : Documentations/07-mise-en-ligne.md
-#
-# Sécurité :
-# - chaque job ne reçoit que les droits dont il a besoin (moindre privilège) ;
-# - les actions sont épinglées par empreinte (SHA) et non par tag : un tag peut être déplacé
-#   vers du code malveillant, un SHA non. Le commentaire indique la version correspondante.
-#   Pour mettre à jour : remplacer le SHA par celui de la nouvelle version.
-
 name: Deploy
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Tous les mois : met à jour le badge « En poste »
+    - cron: '0 5 1 * *'
 
-# Aucun droit par défaut : chaque job déclare les siens
 permissions: {}
 
 concurrency:
@@ -25,28 +18,25 @@ jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: read # lire le code du repo
+      contents: read
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          persist-credentials: false # ne pas laisser le jeton GitHub sur la machine de build
+          persist-credentials: false
 
-      # Plus tard : récupérer ici le build web de chaque jeu (Release d'un autre repo)
-      # et le copier dans public/games/<slug>/ avant le build Astro.
+      # Builds des jeux : à copier ici dans public/games/<slug>/
 
       - name: Build Astro
         uses: withastro/action@a8b97df764791eb61fbf3338ef713b0e61ae05c5 # v6
 
   deploy:
-    # Inactif tant que la variable de repo PAGES_ENABLED n'est pas à "true"
-    # (Settings → Secrets and variables → Actions → Variables).
-    # GitHub Pages nécessite un repo public (ou GitHub Pro pour un repo privé).
+    # Variable de repo à "true" pour publier
     if: vars.PAGES_ENABLED == 'true'
     needs: build
     runs-on: ubuntu-latest
     permissions:
-      pages: write # publier sur GitHub Pages
-      id-token: write # prouver à GitHub Pages que le déploiement vient bien de ce workflow
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

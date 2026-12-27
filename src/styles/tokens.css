@@ -1,34 +1,84 @@
-/*
- * Design tokens girelab — source unique de la DA.
- * Tout composant (site, et plus tard les jeux) doit consommer ces variables
- * plutôt que des valeurs en dur. Pensé pour être extrait en package plus tard.
- */
 :root {
-  /* Palette « nuit japonaise » */
-  --black: #000;           /* fond des cadres de dialogue */
-  --night: #050509;        /* fond */
-  --night-2: #0f0f1e;      /* fond des fenêtres */
-  --night-3: #1c1c34;      /* barres header / footer, survols */
-  --paper: #f2f0e6;        /* texte, bordures */
-  --paper-dim: #a9a6b8;    /* texte secondaire */
-  --kin: #f3c25b;          /* Secondaire */
-  --ai: #4b5ea8;           /* Détails */
-  --matcha: #7fbf6a;       /* Main couleur */
+  --bg: #f5f5f6;
+  --surface: #ffffff;
+  --fg: #17171b;
+  --muted: #5b5d66;
+  --line: #e3e3e7;
+  --line-strong: #c9c9cf;
+  --accent: #9b1c22;
+  --accent-strong: #6f1217;
+  --accent-soft: #f7e9ea;
+  --gold: #b7862c;
+  --gold-soft: #f6eedd;
+  --gold-line: #ead9b6;
+  --gold-fg: #6e5019;
 
-  /* Typo */
-  --font-pixel: 'DotGothic16', ui-monospace, monospace;
-  --font-body: 'Zen Maru Gothic', ui-rounded, system-ui, sans-serif;
+  --accent-fill: #9b1c22;
+  --accent-fill-hover: #6f1217;
+  --on-accent: #ffffff;
+  --cta-bg: #6f1217;
+  --cta-glow: #b8262d;
+  --header-bg: rgb(255 255 255 / 0.85);
+  --term-shadow: 0 30px 60px -30px rgb(111 18 23 / 0.5);
 
-  /* Grille « pixel » : tout est multiple de --px */
-  --px: 4px;
-  --border: calc(var(--px) * 1);
-  --gap: calc(var(--px) * 4);
-  --gap-lg: calc(var(--px) * 8);
-  --container: 1600px;
-  --gutter: clamp(16px, 4vw, 64px); /* marge latérale fluide */
+  --term-bg: #18161a;
+  --term-line: #2c282e;
+  --term-fg: #e9e6ea;
+  --term-muted: #948d97;
+  --term-accent: #f0646a;
 
-  /* Mouvement */
+  --font: 'Schibsted Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-2xl: clamp(1.75rem, 3vw, 2.25rem);
+  --text-display: clamp(2.75rem, 6vw, 4.75rem);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --container: 1180px;
+  --gutter: clamp(20px, 4vw, 40px);
+  --radius: 16px;
+  --radius-sm: 10px;
+
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 120ms;
-  --dur: 280ms;
+  --dur: 200ms;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111013;
+  --surface: #1a191d;
+  --fg: #ededf0;
+  --muted: #a3a1ab;
+  --line: #2b2a30;
+  --line-strong: #3f3d45;
+  --accent: #f07c82;
+  --accent-strong: #f6a5a9;
+  --accent-soft: #3a1b1e;
+  --gold: #d9a648;
+  --gold-soft: #2d2416;
+  --gold-line: #4d3c1e;
+  --gold-fg: #e8c47e;
+
+  --accent-fill: #b3232a;
+  --accent-fill-hover: #cc343b;
+  --cta-bg: #5c0f14;
+  --cta-glow: #9b1c22;
+  --header-bg: rgb(17 16 19 / 0.82);
+  --term-bg: #0b0a0d;
+  --term-line: #26232a;
+  --term-shadow: 0 0 0 1px var(--line-strong);
 }

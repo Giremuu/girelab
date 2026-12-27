@@ -1,10 +1,6 @@
 ---
-/**
- * Page Projets (/projets/ et /en/projects/) : fiches `kind: tool` (Outils) et `kind: script` (Scripts),
- * ou écran « Bientôt disponible » tant qu'il n'y en a aucune.
- */
 import Base from '../../../layouts/Base.astro';
-import Window from '../../../components/Window.astro';
+import Section from '../../../components/Section.astro';
 import ProjectList from '../../../components/ProjectList.astro';
 import ComingSoon from '../../../components/ComingSoon.astro';
 import { localeParams, langFromParam } from '../../../i18n/config';
@@ -13,7 +9,6 @@ import { getProjects } from '../../../lib/projects';
 import { segmentFor } from '../../../i18n/routes';
 
 export function getStaticPaths() {
-  // une page par langue, nom de section traduit : /projets/ et /en/projects/ (voir src/i18n/routes.ts)
   return localeParams.map((locale) => ({
     params: { locale, projets: segmentFor('projets', langFromParam(locale)) },
   }));
@@ -27,32 +22,26 @@ const empty = tools.length + scripts.length === 0;
 ---
 
 <Base lang={lang} title={t('projects.title')} description={t('projects.description')}>
-  <h1 class="page-title">{t('projects.title')}</h1>
+  <header class="page-head">
+    <h1>{t('projects.title')}</h1>
+    <p>{t('projects.intro')}</p>
+  </header>
   {
     empty ? (
       <ComingSoon title={t('soon.title')} text={t('projects.soon')} />
     ) : (
-      <div class="cols">
+      <>
         {tools.length > 0 && (
-          <Window title={t('projects.tools')}>
-            <ProjectList projects={tools} lang={lang} min="480px" />
-          </Window>
+          <Section title={t('projects.tools')}>
+            <ProjectList projects={tools} lang={lang} />
+          </Section>
         )}
         {scripts.length > 0 && (
-          <Window title={t('projects.scripts')}>
-            <ProjectList projects={scripts} lang={lang} min="480px" />
-          </Window>
+          <Section title={t('projects.scripts')}>
+            <ProjectList projects={scripts} lang={lang} />
+          </Section>
         )}
-      </div>
+      </>
     )
   }
 </Base>
-
-<style>
-  .cols {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
-    gap: var(--gap-lg);
-    align-items: start;
-  }
-</style>

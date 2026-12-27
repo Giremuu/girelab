@@ -1,10 +1,5 @@
 ---
-/**
- * Sélecteur de langue du header : un bouton bien visible avec le drapeau de la langue en cours,
- * qui ouvre la liste des langues (drapeau + nom). Chaque entrée mène à la même page dans sa langue.
- * Drapeaux en pixel art (SVG ci-dessous) : les émojis drapeaux ne s'affichent pas sur Windows.
- * Ajouter une langue : src/i18n/config.ts + son drapeau dans `flags`.
- */
+// SVG : les émojis drapeaux ne s'affichent pas sur Windows
 import { languages, langs, type Lang } from '../i18n/config';
 import { localizePath } from '../i18n/routes';
 import { useTranslations } from '../i18n/ui';
@@ -16,7 +11,6 @@ interface Props {
 const { lang, basePath } = Astro.props;
 const t = useTranslations(lang);
 
-// Drapeaux 24×16, formes simples à bords nets (style pixel)
 const flags: Record<string, string> = {
   fr: `<rect width="8" height="16" fill="#002395"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#ed2939"/>`,
   en: `<rect width="24" height="16" fill="#012169"/>
@@ -26,125 +20,60 @@ const flags: Record<string, string> = {
        <rect x="11" width="2" height="16" fill="#c8102e"/><rect y="7" width="24" height="2" fill="#c8102e"/>`,
   ja: `<rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="4.5" fill="#bc002d"/>`,
 };
-const flag = (l: string) => flags[l] ?? '';
 ---
 
-<details class="lang" data-lang-switcher>
-  <summary class="pixel" aria-label={`${t('lang.label')} : ${languages[lang].label}`}>
-    <svg class="flag" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" set:html={flag(lang)} />
-    <span>{languages[lang].short}</span>
-    <span aria-hidden="true" class="lang__caret">▾</span>
-  </summary>
-  <ul>
-    {
-      langs.map((l) => (
-        <li>
-          <a
-            href={localizePath(basePath, l)}
-            hreflang={l}
-            lang={languages[l].htmlLang}
-            class="pixel"
-            aria-current={l === lang ? 'true' : undefined}
-          >
-            <svg class="flag" viewBox="0 0 24 16" width="24" height="16" aria-hidden="true" set:html={flag(l)} />
-            <span class="lang__name">{languages[l].label}</span>
-            {l === lang && (
-              <span class="lang__check" aria-hidden="true">
-                ✓
-              </span>
-            )}
-          </a>
-        </li>
-      ))
-    }
-  </ul>
-</details>
-
-<script>
-  // Ferme le menu au clic extérieur / Échap
-  document.addEventListener('astro:page-load', () => {
-    const el = document.querySelector<HTMLDetailsElement>('[data-lang-switcher]');
-    if (!el) return;
-    const close = (e: Event) => {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !el.contains(e.target as Node)) el.open = false;
-    };
-    document.addEventListener('click', close);
-    document.addEventListener('keydown', close);
-    document.addEventListener(
-      'astro:before-swap',
-      () => {
-        document.removeEventListener('click', close);
-        document.removeEventListener('keydown', close);
-      },
-      { once: true },
-    );
-  });
-</script>
+<ul class="lang" aria-label={t('lang.label')}>
+  {
+    langs.map((l) => (
+      <li>
+        <a
+          href={localizePath(basePath, l)}
+          hreflang={l}
+          lang={languages[l].htmlLang}
+          aria-current={l === lang ? 'true' : undefined}
+          aria-label={languages[l].label}
+          title={languages[l].label}
+        >
+          <svg viewBox="0 0 24 16" preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={flags[l] ?? ''} />
+        </a>
+      </li>
+    ))
+  }
+</ul>
 
 <style>
   .lang {
-    position: relative;
-  }
-  /* Bouton : plus grand que Son / Musique, bordure verte, texte blanc */
-  summary {
-    list-style: none;
     display: flex;
-    gap: calc(var(--px) * 2);
-    align-items: center;
-    padding: calc(var(--px) * 2) calc(var(--px) * 3);
-    border: var(--border) solid var(--matcha);
-    color: var(--paper);
-    font-size: 1rem;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  summary::-webkit-details-marker {
-    display: none;
-  }
-  summary:hover,
-  .lang[open] summary {
-    border-color: var(--kin);
-    color: var(--kin);
-  }
-  .flag {
-    display: block;
-    flex: none;
-    outline: 1px solid var(--night-3);
-    shape-rendering: crispEdges;
-  }
-  .lang__caret {
-    font-size: 0.75em;
-  }
-  /* Liste des langues */
-  ul {
-    position: absolute;
-    right: 0;
-    top: calc(100% + var(--px));
-    z-index: 20;
-    min-width: 190px;
+    gap: var(--space-2);
     margin: 0;
-    padding: var(--px);
+    padding: 0;
     list-style: none;
-    background: var(--night);
-    border: var(--border) solid var(--paper);
   }
   a {
-    display: flex;
-    gap: calc(var(--px) * 3);
-    align-items: center;
-    padding: calc(var(--px) * 2) calc(var(--px) * 3);
-    color: var(--paper);
-    font-size: 0.95rem;
+    display: block;
+    width: 30px;
+    height: 30px;
+    padding: 2px;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    opacity: 0.6;
+    transition:
+      opacity var(--dur) var(--ease-out),
+      border-color var(--dur) var(--ease-out);
   }
-  a:hover,
-  a:focus-visible {
-    background: var(--night-3);
-    color: var(--kin);
+  a:hover {
+    opacity: 1;
+    border-color: var(--line-strong);
   }
   a[aria-current='true'] {
-    color: var(--matcha);
+    opacity: 1;
+    border-color: var(--accent);
   }
-  .lang__check {
-    margin-left: auto;
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--line);
   }
 </style>

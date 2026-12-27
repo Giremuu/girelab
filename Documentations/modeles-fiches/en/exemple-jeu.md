@@ -2,7 +2,6 @@
 title: Example game
 kind: game
 description: Example entry for a game. Duplicate this file to add your own.
-icon: ★
 tags: [Phaser, TypeScript]
 status: wip
 date: 2026-11-09

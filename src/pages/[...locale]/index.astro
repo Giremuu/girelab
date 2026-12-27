@@ -1,16 +1,17 @@
 ---
-/**
- * Page d'accueil (/ et /en/).
- * Cadre de dialogue (portrait + texte de Giremuu) puis menu au cœur vers les 4 sections.
- * Texte : 'home.intro' dans src/i18n/ui.ts. Ordre des boutons : tableau `choices` ci-dessous.
- */
 import Base from '../../layouts/Base.astro';
-import DialogBox from '../../components/DialogBox.astro';
-import HeartMenu, { type Choice } from '../../components/HeartMenu.astro';
-import pfp from '../../assets/pfp.png';
+import Section from '../../components/Section.astro';
+import ProjectList from '../../components/ProjectList.astro';
+import CvDownload from '../../components/CvDownload.astro';
+import SkillCards from '../../components/SkillCards.astro';
+import Timeline from '../../components/Timeline.astro';
+import Degrees from '../../components/Degrees.astro';
+import ContactPanel from '../../components/ContactPanel.astro';
 import { localeParams, langFromParam } from '../../i18n/config';
 import { useTranslations } from '../../i18n/ui';
 import { localizePath } from '../../i18n/routes';
+import { getCv, getDegrees, isCurrent, firstYear, splitName } from '../../lib/cv';
+import { getProjects, projectUrl } from '../../lib/projects';
 
 export function getStaticPaths() {
   return localeParams.map((locale) => ({ params: { locale } }));
@@ -19,27 +20,347 @@ export function getStaticPaths() {
 const lang = langFromParam(Astro.params.locale);
 const t = useTranslations(lang);
 const L = (p: string) => localizePath(p, lang);
+const cv = await getCv(lang);
+const projects = await getProjects(['tool', 'script'], lang);
+const degrees = getDegrees(cv);
 
-const choices: Choice[] = [
-  { href: L('/cv/'), label: t('home.cmd.cv') },
-  { href: L('/projets/'), label: t('home.cmd.projects') },
-  { href: L('/jeux/'), label: t('home.cmd.games') },
-  { href: L('/contact/'), label: t('home.cmd.contact') },
-];
+const current = cv.experiences.find((x) => isCurrent(x.end));
+const since = firstYear(cv);
+const latestDegree = degrees[0];
+const plainTitle = (s: string) => s.replace(/\s*\(.*?\)\s*$/, '');
+const slug = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+const firstSkill = cv.skills[0];
+const { first, nick, last } = splitName(cv.profile.name);
 ---
 
 <Base lang={lang}>
-  <h1 class="visually-hidden">{t('home.h1')}</h1>
-  <div class="home">
-    <DialogBox lines={[t('home.intro').join(' ')]} speaker="Giremuu" portrait={pfp} skipLabel={t('home.skip')} startLabel={t('home.start')} />
-    <HeartMenu choices={choices} hint={t('home.hint')} label={t('home.menu')} />
+  <section class="hero">
+    <div class="hero__text">
+      <p class="pill">
+        <span class="pill__dot" aria-hidden="true"></span>
+        {current ? `${t('home.status.current')} ${current.org}` : t('home.status.open')}
+      </p>
+      <h1 class="hero__name">
+        {first}
+        {nick && (
+          <>
+            {' '}
+            <span class="hero__nick">"{nick}"</span>
+          </>
+        )}
+        {last && ` ${last}`}
+      </h1>
+      <p class="hero__role">{t('home.title')}</p>
+      <div class="hero__actions">
+        <CvDownload lang={lang} label={t('home.cta.pdf')} variant="solid" />
+        <a class="btn btn--ghost" href="#contact">{t('home.cta.contact')}</a>
+      </div>
+      <dl class="facts">
+        {
+          since && (
+            <div class="fact">
+              <dt>{t('home.fact.since')}</dt>
+              <dd class="num">{since}</dd>
+            </div>
+          )
+        }
+        {
+          latestDegree && (
+            <div class="fact">
+              <dt>{t('home.fact.degree')}</dt>
+              <dd>{latestDegree.title}</dd>
+            </div>
+          )
+        }
+      </dl>
+    </div>
+
+    <figure class="term" aria-label={t('home.term.label')}>
+      <div class="term__bar" aria-hidden="true">
+        <span></span><span></span><span></span>
+        <p class="term__title">giremu@girelab: ~</p>
+      </div>
+      <div class="term__body">
+        <p><span class="p">$</span> whoami</p>
+        <p class="o">gwilherm-le-gallic</p>
+        {
+          current && (
+            <>
+              <p><span class="p">$</span> cat poste.txt</p>
+              <p class="o">{plainTitle(current.title)}</p>
+              <p class="o m">
+                {current.org}
+                {current.location && `, ${current.location}`}
+              </p>
+            </>
+          )
+        }
+        <p><span class="p">$</span> ls competences/</p>
+        <p class="o">{cv.skills.map((s) => slug(s.label)).join('  ')}</p>
+        {
+          firstSkill && (
+            <>
+              <p><span class="p">$</span> cat competences/{slug(firstSkill.label)}</p>
+              <p class="o">{firstSkill.tags.slice(0, 5).join(', ')}</p>
+            </>
+          )
+        }
+        {
+          projects.length > 0 && (
+            <>
+              <p><span class="p">$</span> ls projets/</p>
+              <p class="o">
+                {projects.map((p) => (
+                  <a href={projectUrl(p)}>{p.data.title}</a>
+                ))}
+              </p>
+            </>
+          )
+        }
+        <p><span class="p">$</span> <span class="caret" aria-hidden="true"></span></p>
+      </div>
+    </figure>
+  </section>
+
+  <Section id="competences" title={t('home.skills')} intro={t('home.skills.text')}>
+    <SkillCards skills={cv.skills} lang={lang} />
+  </Section>
+
+  <Section id="parcours" title={t('home.experience')} intro={t('home.experience.text')}>
+    <Timeline experiences={cv.experiences} lang={lang} />
+    {
+      degrees.length > 0 && (
+        <>
+          <h3 class="sub">{t('home.education')}</h3>
+          <Degrees degrees={degrees} lang={lang} />
+        </>
+      )
+    }
+  </Section>
+
+  {
+    projects.length > 0 && (
+      <Section id="projets" title={t('home.projects')} intro={t('home.projects.text')}>
+        <a slot="action" href={L('/projets/')}>
+          {t('home.projects.all')}
+        </a>
+        <ProjectList projects={projects.slice(0, 4)} lang={lang} />
+      </Section>
+    )
+  }
+
+  <div class="contact">
+    <ContactPanel id="contact" title={t('home.contact.title')} text={t('home.contact.text')} />
   </div>
 </Base>
 
 <style>
-  .home {
+  .hero {
     display: grid;
-    gap: clamp(24px, 4vw, 48px);
-    padding-top: clamp(8px, 6vh, 72px);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-12);
+    align-items: center;
+    padding-block: var(--space-16) var(--space-8);
+  }
+  .hero__text {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 6px 14px 6px 10px;
+    border: 1px solid var(--gold-line);
+    border-radius: 999px;
+    background: var(--gold-soft);
+    color: var(--gold-fg);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+  .pill__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent);
+  }
+  .hero__name {
+    font-size: var(--text-display);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+  .hero__nick {
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .hero__role {
+    margin: 0;
+    max-width: 22em;
+    color: var(--accent);
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    max-width: 34rem;
+    gap: var(--space-3);
+    width: 100%;
+    margin: var(--space-3) 0 0;
+  }
+  .fact {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  .fact dt {
+    color: var(--muted);
+    font-size: var(--text-xs);
+  }
+  .fact dd {
+    margin: 2px 0 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .term {
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--term-bg);
+    box-shadow: var(--term-shadow);
+  }
+  .term__bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--term-line);
+  }
+  .term__bar span {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--term-line);
+  }
+  .term__bar span:first-child {
+    background: var(--accent);
+  }
+  .term__title {
+    margin: 0 0 0 auto;
+    color: var(--term-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+  .term__body {
+    padding: var(--space-6);
+    color: var(--term-fg);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .term__body p {
+    margin: 0;
+  }
+  .term__body .o + p:not(.o) {
+    margin-top: var(--space-3);
+  }
+  .term__body .p {
+    color: var(--term-accent);
+    font-weight: 600;
+  }
+  .term__body .o {
+    color: #fff;
+  }
+  .term__body .o.m {
+    color: var(--term-muted);
+  }
+  .term__body a {
+    margin-right: 1.5em;
+    color: #fff;
+    text-decoration-color: var(--term-accent);
+  }
+  .term__body a:hover {
+    color: var(--term-accent);
+  }
+  .caret {
+    display: inline-block;
+    width: 0.6em;
+    height: 1.1em;
+    vertical-align: -0.2em;
+    background: var(--term-accent);
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  .hero__text > *,
+  .term {
+    animation: enter 700ms var(--ease-out) both;
+  }
+  .hero__text > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .hero__text > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .hero__text > :nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .hero__text > :nth-child(5) {
+    animation-delay: 240ms;
+  }
+  .term {
+    animation-delay: 200ms;
+  }
+
+  @media (max-width: 960px) {
+    .hero {
+      grid-template-columns: 1fr;
+      padding-top: var(--space-10);
+    }
+  }
+  @media (max-width: 600px) {
+    .facts {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .sub {
+    margin: var(--space-12) 0 var(--space-5);
+    font-size: var(--text-xl);
+    letter-spacing: -0.02em;
+  }
+  .contact {
+    padding-top: var(--space-16);
   }
 </style>

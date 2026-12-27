@@ -1,5 +1,3 @@
-# CV en anglais : affiché sur /en/cv/.
-# Garder la même structure que fr.yaml.
 profile:
   name: 'Gwilherm "Giremuu" LE GALLIC'
   role: Systems & Network Administrator · Blue Team Cybersecurity · Ansible Automation
@@ -14,8 +12,6 @@ profile:
     - { label: Japanese, level: Learning, learning: true }
 
 skills:
-  # One area = one block. tags = technologies I use; learning = currently learning.
-  # No product names tied to the employer (see the security notes)
   - label: Blue Team Cybersecurity
     tags:
       - SIEM
@@ -53,13 +49,13 @@ experiences:
     org: IDEA Logistique
     location: Montoir-de-Bretagne, France
     start: 08/2026
-    end: 12/2026
+    end: 03/2027
     context: "Scope: Windows and Linux workstations and servers (production, test, development)"
     details:
       - Handled security incidents (incident response) on EDR alerts
-      - Took part in deploying a SIEM with a managed SOC provider
+      - Set up a SIEM
       - "Administered the EDR: deployment, updates, exclusions, policies"
-      - Built an audit of EDR agent connectivity to the console, deployed as a software package across the whole estate
+      - Incident response (IR) management
       - Deployed a Windows application control policy through the MDM
       - Automated Windows patch management
       - Created network rules on the firewall
@@ -80,7 +76,7 @@ experiences:
     start: '2024'
     end: 08/2025
     details:
-      - Level 1 user support and system image (master) preparation
+      - Level 1 user support and user workstation preparation
       - Built a production-like test environment for the ITSM tool
       - Migrated the MDM solution
 
